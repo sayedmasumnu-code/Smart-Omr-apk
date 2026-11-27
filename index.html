@@ -1,41 +1,44 @@
 <!doctype html>
 <html lang="bn">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#123b66"><link rel="manifest" href="manifest.webmanifest">
-<title>Smart OMR Checker</title><link rel="stylesheet" href="style.css">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#123b63"><link rel="manifest" href="manifest.webmanifest">
+<title>Smart OMR Checker 0.2</title><link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header><h1>Smart OMR Checker</h1><p>৩০ প্রশ্ন • ক / খ / গ / ঘ • নেগেটিভ মার্কিং নেই</p></header>
+<header><h1>Smart OMR Checker</h1><p>সংস্করণ ০.২ · ৩০ প্রশ্ন · ক / খ / গ / ঘ</p></header>
 <main>
-<section class="panel">
-<h2>১. Answer Key তৈরি করুন</h2>
-<label>পরীক্ষার নাম <input id="examName" placeholder="যেমন: সপ্তম শ্রেণি বার্ষিক পরীক্ষা"></label>
-<div class="grid" id="keyGrid"></div>
-<button id="saveKey">Answer Key সংরক্ষণ</button><span id="keyStatus" class="status"></span>
+<section class="card">
+<h2>১. পরীক্ষার Answer Key</h2>
+<label>পরীক্ষার নাম<input id="examName" placeholder="যেমন: সপ্তম শ্রেণি বার্ষিক পরীক্ষা"></label>
+<div id="keyGrid" class="key-grid"></div>
+<div class="actions"><button id="saveKey">Answer Key সংরক্ষণ</button><button class="secondary" id="clearKey">মুছুন</button></div>
+<p id="keyStatus" class="hint">প্রতিটি প্রশ্নের সঠিক উত্তর নির্বাচন করুন।</p>
 </section>
-<section class="panel">
-<h2>২. শিক্ষার্থীর উত্তর মূল্যায়ন</h2>
-<div class="two">
-<label>শিক্ষার্থীর নাম <input id="studentName" placeholder="নাম"></label>
-<label>রোল নম্বর <input id="roll" placeholder="রোল"></label>
+<section class="card">
+<h2>২. OMR শিটের ছবি</h2>
+<p class="hint">ক্যামেরা দিয়ে নতুন ছবি তুলুন অথবা গ্যালারি থেকে ছবি নিন। শিটটি সোজা, সমতল ও ভালো আলোতে রাখুন।</p>
+<div class="actions">
+<label class="file-button">📷 ক্যামেরা<input id="cameraInput" type="file" accept="image/*" capture="environment"></label>
+<label class="file-button secondary">🖼️ গ্যালারি<input id="galleryInput" type="file" accept="image/*"></label>
 </div>
-<div class="grid" id="answerGrid"></div>
-<button id="gradeBtn">ফলাফল হিসাব করুন</button>
-<div id="result" class="result" aria-live="polite"></div>
+<div id="imageArea" hidden>
+<div class="toolbar"><button class="secondary" id="rotate">↻ ৯০° ঘোরান</button><button class="secondary" id="resetCrop">Crop রিসেট</button></div>
+<canvas id="photo"></canvas>
+<p class="hint">ছবির উত্তর অংশের চারপাশে আঙুল দিয়ে টেনে একটি আয়তক্ষেত্র আঁকুন। শুধু ১–৩০ নম্বরের ক/খ/গ/ঘ বৃত্তগুলো রাখুন—প্রশ্ন নম্বরের ঘর বাদ দিন।</p>
+<canvas id="cropPreview"></canvas>
+<div class="actions"><button id="scan">OMR উত্তর শনাক্ত করুন</button></div>
+</div>
 </section>
-<section class="panel">
-<h2>৩. OMR শিটের ছবি</h2>
-<p>ক্যামেরা দিয়ে ছবি তুলুন অথবা গ্যালারি থেকে নির্বাচন করুন। এই সংস্করণে ছবিটি দেখা যাবে; বৃত্ত শনাক্ত করে স্বয়ংক্রিয় মূল্যায়ন এখনো যুক্ত হয়নি।</p>
-<input id="omrPhoto" type="file" accept="image/*" capture="environment">
-<img id="preview" alt="OMR preview" hidden>
-</section>
-<section class="panel">
-<h2>৪. ফলাফল তালিকা</h2>
-<div class="actions"><button id="csvBtn" class="secondary">Excel/CSV ডাউনলোড</button><button id="clearBtn" class="danger">ফলাফল মুছুন</button></div>
-<div class="tablewrap"><table><thead><tr><th>রোল</th><th>নাম</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>মোট</th></tr></thead><tbody id="resultsBody"></tbody></table></div>
+<section class="card">
+<h2>৩. শনাক্ত ফলাফল</h2>
+<p class="hint">প্রাথমিক সংস্করণ: Crop-কে দুই ভাগে ১৫টি করে সারি এবং প্রতি সারিতে ৪টি অপশন ধরে বিশ্লেষণ করে। ফলাফল অবশ্যই মূল শিটের সঙ্গে মিলিয়ে নিন।</p>
+<div id="scanStatus" class="hint">এখনো কোনো ছবি বিশ্লেষণ করা হয়নি।</div>
+<div id="answers" class="answer-grid"></div>
+<div class="actions"><button id="calc">ফলাফল হিসাব করুন</button><button class="secondary" id="csv">CSV ডাউনলোড</button></div>
+<div id="results"></div>
 </section>
 </main>
-<footer>Smart OMR Checker • প্রাথমিক সংস্করণ 0.1.0</footer>
+<footer>Smart OMR Checker · 0.2.0 · Offline-ready PWA</footer>
 <script src="app.js"></script>
 </body></html>
