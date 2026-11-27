@@ -1,22 +1,6 @@
-# Smart OMR Checker 0.2
-
-## নতুন সুবিধা
-- ক্যামেরা দিয়ে ছবি তোলা এবং গ্যালারি থেকে ছবি নেওয়ার আলাদা অপশন
-- ছবি ৯০ ডিগ্রি ঘোরানো
-- আঙুল দিয়ে উত্তর অংশ Crop করা
-- ৩০টি প্রশ্নে সম্ভাব্য ক/খ/গ/ঘ শনাক্তকরণ
-- Answer Key সংরক্ষণ, ফলাফল হিসাব ও CSV ডাউনলোড
-- PWA হিসেবে হোম স্ক্রিনে ইনস্টল এবং বেসিক অফলাইন ক্যাশ
-
-## GitHub Pages-এ আপডেট
-1. ZIP Extract করুন।
-2. GitHub-এর `Smart-Omr-apk` repository খুলুন।
-3. Add file → Upload files চাপুন।
-4. ZIP-এর ভেতরের পাঁচটি ফাইল (ZIP নয়) আপলোড করুন: `index.html`, `style.css`, `app.js`, `manifest.webmanifest`, `sw.js`।
-5. Commit changes দিন। Pages কয়েক মিনিটে আপডেট হবে।
-
-## মোবাইলে ইনস্টল
-সাইট Chrome-এ খুলুন → ⋮ → Add to Home screen / Install app।
-
-## গুরুত্বপূর্ণ সীমাবদ্ধতা
-এটি প্রাথমিক স্বয়ংক্রিয় শনাক্তকরণ। Crop-এ দুই কলামের ৩০টি উত্তর-সারি এবং প্রতিটি সারির চারটি বৃত্ত ঠিকভাবে ধরতে হবে। শিটের কোণ, আলো, ছায়া, বাঁকা ছবি, কাটাকাটি বা একাধিক দাগে ভুল হতে পারে। ফলাফল প্রকাশের আগে প্রতিটি উত্তর মূল OMR-এর সঙ্গে যাচাই করুন। ক্যামেরা/গ্যালারি থেকে ছবি নেওয়া কাজ করে; এটি এখনো পূর্ণাঙ্গ perspective correction বা production-grade OMR engine নয়।
+# Smart OMR Checker v0.3
+- Answer Key ও শিক্ষার্থীর উত্তর প্রতিটি পরিবর্তনে স্বয়ংক্রিয়ভাবে localStorage-এ সংরক্ষণ হয়।
+- ক্যামেরা/গ্যালারি, rotate, crop, scan, manual correction, result, CSV export।
+- আপডেট: GitHub repository-তে এই ZIP extract করে সব ফাইল upload করে পুরোনো একই নামের ফাইল replace করুন; Commit changes দিন।
+- PWA cache version বদলানো হয়েছে যাতে পুরোনো cache মুছে নতুন ফাইল আসে।
+- স্ক্যানার পরীক্ষামূলক; নির্ভুলতার নিশ্চয়তা নেই। Crop-এ দুই কলামের ৩০টি উত্তর সারি এবং চারটি bubble position সঠিকভাবে রাখতে হবে। ফলাফল যাচাই করুন।
