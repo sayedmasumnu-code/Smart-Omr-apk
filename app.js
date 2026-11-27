@@ -1,0 +1,16 @@
+const opts=["","ক","খ","গ","ঘ"];
+const keyGrid=document.querySelector("#keyGrid"), answerGrid=document.querySelector("#answerGrid");
+function makeGrid(el,prefix){for(let i=1;i<=30;i++){const d=document.createElement("div");d.className="q";d.innerHTML=`<b>প্রশ্ন ${i}</b><select id="${prefix}${i}" aria-label="প্রশ্ন ${i}">${opts.map((x,j)=>`<option value="${x}">${x||"নির্বাচন"}</option>`).join("")}</select>`;el.appendChild(d)}}
+makeGrid(keyGrid,"k");makeGrid(answerGrid,"a");
+let answerKey=JSON.parse(localStorage.getItem("omrKey")||"null");
+let records=JSON.parse(localStorage.getItem("omrRecords")||"[]");
+function fillKey(){if(answerKey)answerKey.forEach((v,i)=>document.querySelector("#k"+(i+1)).value=v)}
+function render(){document.querySelector("#resultsBody").innerHTML=records.map(r=>`<tr><td>${esc(r.roll)}</td><td>${esc(r.name)}</td><td>${r.correct}</td><td>${r.wrong}</td><td>${r.blank}</td><td>${r.total}/30</td></tr>`).join("")}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+document.querySelector("#saveKey").onclick=()=>{const k=Array.from({length:30},(_,i)=>document.querySelector("#k"+(i+1)).value);if(k.some(x=>!x)){alert("সব ৩০টি সঠিক উত্তর নির্বাচন করুন।");return}answerKey=k;localStorage.setItem("omrKey",JSON.stringify(k));document.querySelector("#keyStatus").textContent="Answer Key সংরক্ষিত হয়েছে।"};
+document.querySelector("#gradeBtn").onclick=()=>{if(!answerKey){alert("আগে Answer Key সংরক্ষণ করুন।");return}const a=Array.from({length:30},(_,i)=>document.querySelector("#a"+(i+1)).value);let correct=0,wrong=0,blank=0;a.forEach((v,i)=>{if(!v)blank++;else if(v===answerKey[i])correct++;else wrong++});const name=document.querySelector("#studentName").value.trim(),roll=document.querySelector("#roll").value.trim();if(!name||!roll){alert("শিক্ষার্থীর নাম ও রোল লিখুন।");return}const r={name,roll,correct,wrong,blank,total:correct,exam:document.querySelector("#examName").value};records.push(r);localStorage.setItem("omrRecords",JSON.stringify(records));document.querySelector("#result").textContent=`${name} (রোল ${roll}): সঠিক ${correct}, ভুল ${wrong}, ফাঁকা ${blank}। প্রাপ্ত নম্বর ${correct}/30`;document.querySelectorAll('#answerGrid select').forEach(x=>x.value="");document.querySelector("#studentName").value="";document.querySelector("#roll").value="";render()};
+document.querySelector("#csvBtn").onclick=()=>{if(!records.length){alert("এখনো ফলাফল নেই।");return}const rows=[["Roll","Name","Correct","Wrong","Blank","Total"],...records.map(r=>[r.roll,r.name,r.correct,r.wrong,r.blank,r.total])];const csv="\uFEFF"+rows.map(row=>row.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="omr-results.csv";a.click();URL.revokeObjectURL(url)};
+document.querySelector("#clearBtn").onclick=()=>{if(confirm("সব সংরক্ষিত ফলাফল মুছবেন?")){records=[];localStorage.removeItem("omrRecords");render()}};
+document.querySelector("#omrPhoto").onchange=e=>{const f=e.target.files[0];if(f){const img=document.querySelector("#preview");img.src=URL.createObjectURL(f);img.hidden=false}};
+fillKey();render();
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js"));

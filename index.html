@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#123b66"><link rel="manifest" href="manifest.webmanifest">
+<title>Smart OMR Checker</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><h1>Smart OMR Checker</h1><p>৩০ প্রশ্ন • ক / খ / গ / ঘ • নেগেটিভ মার্কিং নেই</p></header>
+<main>
+<section class="panel">
+<h2>১. Answer Key তৈরি করুন</h2>
+<label>পরীক্ষার নাম <input id="examName" placeholder="যেমন: সপ্তম শ্রেণি বার্ষিক পরীক্ষা"></label>
+<div class="grid" id="keyGrid"></div>
+<button id="saveKey">Answer Key সংরক্ষণ</button><span id="keyStatus" class="status"></span>
+</section>
+<section class="panel">
+<h2>২. শিক্ষার্থীর উত্তর মূল্যায়ন</h2>
+<div class="two">
+<label>শিক্ষার্থীর নাম <input id="studentName" placeholder="নাম"></label>
+<label>রোল নম্বর <input id="roll" placeholder="রোল"></label>
+</div>
+<div class="grid" id="answerGrid"></div>
+<button id="gradeBtn">ফলাফল হিসাব করুন</button>
+<div id="result" class="result" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>৩. OMR শিটের ছবি</h2>
+<p>ক্যামেরা দিয়ে ছবি তুলুন অথবা গ্যালারি থেকে নির্বাচন করুন। এই সংস্করণে ছবিটি দেখা যাবে; বৃত্ত শনাক্ত করে স্বয়ংক্রিয় মূল্যায়ন এখনো যুক্ত হয়নি।</p>
+<input id="omrPhoto" type="file" accept="image/*" capture="environment">
+<img id="preview" alt="OMR preview" hidden>
+</section>
+<section class="panel">
+<h2>৪. ফলাফল তালিকা</h2>
+<div class="actions"><button id="csvBtn" class="secondary">Excel/CSV ডাউনলোড</button><button id="clearBtn" class="danger">ফলাফল মুছুন</button></div>
+<div class="tablewrap"><table><thead><tr><th>রোল</th><th>নাম</th><th>সঠিক</th><th>ভুল</th><th>ফাঁকা</th><th>মোট</th></tr></thead><tbody id="resultsBody"></tbody></table></div>
+</section>
+</main>
+<footer>Smart OMR Checker • প্রাথমিক সংস্করণ 0.1.0</footer>
+<script src="app.js"></script>
+</body></html>
