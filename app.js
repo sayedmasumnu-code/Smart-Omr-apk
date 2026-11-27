@@ -17,17 +17,17 @@ $("rotate").onclick=()=>{rot=(rot+90)%360;box=null;draw()};$("resetCrop").onclic
 function scan(){if(!box||box.w<180||box.h<250){$("scanStatus").textContent="আগে দুইটি উত্তর-গ্রিডসহ পুরো ৩০টি প্রশ্ন Crop করুন।";return}
  const c=document.createElement("canvas");c.width=Math.round(box.w);c.height=Math.round(box.h);const cx=c.getContext("2d");cx.drawImage(photo,box.x,box.y,box.w,box.h,0,0,c.width,c.height);const {data}=cx.getImageData(0,0,c.width,c.height);const w=c.width,h=c.height;
  // এই OMR ফরম্যাটে দুইটি আলাদা ব্লক: ১–১৫ ও ১৬–৩০। প্রতিটি ব্লকে ক/খ/গ/ঘ বুদবুদের কেন্দ্র আলাদা অনুপাতে থাকে।
- const xCenters=[.21,.29,.38,.47,.72,.80,.89,.97];let detected=0,blank=0,multiple=0;const details=[];
- for(let q=0;q<30;q++){const block=q<15?0:1,row=q%15,scores=[];const cy=(.055+row*(.89/14))*h;
-  for(let col=0;col<4;col++){const x=xCenters[block*4+col]*w;const rx=Math.max(4,Math.round(w*.014)),ry=Math.max(5,Math.round(h*.012));let dark=0,n=0;
+ const xCenters=[.237,.322,.412,.498,.669,.755,.845,.939];let detected=0,blank=0,multiple=0;const details=[];
+ for(let q=0;q<30;q++){const block=q<15?0:1,row=q%15,scores=[];const cy=(.045+row*(.92/14))*h;
+  for(let col=0;col<4;col++){const x=xCenters[block*4+col]*w;const rx=Math.max(5,Math.round(w*.018)),ry=Math.max(6,Math.round(h*.014));let dark=0,n=0;
    for(let yy=Math.max(0,Math.round(cy-ry));yy<Math.min(h,Math.round(cy+ry));yy++)for(let xx=Math.max(0,Math.round(x-rx));xx<Math.min(w,Math.round(x+rx));xx++){const k=(yy*w+xx)*4,lum=.299*data[k]+.587*data[k+1]+.114*data[k+2];if(lum<112)dark++;n++}scores.push(n?dark/n:0)}
   const order=scores.map((v,i)=>({v,i})).sort((a,b)=>b.v-a.v);const best=order[0],second=order[1];
-  if(best.v>.24&&best.v-second.v>.10){ans[q]=letters[best.i];detected++;details.push({q:q+1,s:best.v})}
+  if(best.v>.24&&best.v-second.v>.12){ans[q]=letters[best.i];detected++;details.push({q:q+1,s:best.v})}
   else if(best.v>.22&&second.v>.18){ans[q]="";multiple++;}
   else{ans[q]="";blank++;}
  }
  persistAns();render();$("scanStatus").innerHTML=`<b>${detected}টি উত্তর শনাক্ত হয়েছে।</b> <span class="bad">${blank}টি ফাঁকা/সন্দেহজনক · ${multiple}টি একাধিক দাগের সম্ভাবনা।</span><br>নিচের ৩০টি উত্তর দেখে ভুল থাকলে হাতে সংশোধন করুন।`;updateResult()}
 $("scan").onclick=scan;
-function updateResult(){let c=0,w=0,b=0,missing=0;for(let i=0;i<30;i++){if(!key[i])missing++;if(!ans[i])b++;else if(key[i]&&ans[i]===key[i])c++;else if(key[i])w++}let el=$("results");if(!el)return;if(missing===30){el.textContent="আগে Answer Key নির্বাচন ও সংরক্ষণ করুন।";return}el.innerHTML=`<b>${$("examName").value||"পরীক্ষার ফলাফল"}</b><br>সঠিক: ${c} · ভুল: ${w} · ফাঁকা/অনির্ধারিত: ${b}<br><b>প্রাপ্ত নম্বর: ${c}/৩০</b><br><small>Answer Key-তে ${missing}টি উত্তর এখনো দেওয়া হয়নি।</small>`}
-$("calculate").onclick=()=>{if(key.some(x=>!x)){alert("সব ৩০টি Answer Key পূরণ করুন।");return}updateResult()};$("csv").onclick=()=>{let rows=[["প্রশ্ন","সঠিক উত্তর","শিক্ষার্থীর উত্তর","ফলাফল"],...ans.map((a,i)=>[i+1,key[i],a,a?(a===key[i]?"সঠিক":"ভুল"):"ফাঁকা"])];let blob=new Blob(["\ufeff"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="omr-result.csv";a.click();URL.revokeObjectURL(a.href)};updateResult();
+function updateResult(){let c=0,w=0,b=0,missing=0,attempted=0;for(let i=0;i<30;i++){if(!key[i]){missing++;continue}if(!ans[i])b++;else{attempted++;if(ans[i]===key[i])c++;else w++}}let el=$("results");if(!el)return;if(missing===30){el.textContent="আগে Answer Key নির্বাচন ও সংরক্ষণ করুন।";return}el.innerHTML=`<b>${$("examName").value||"পরীক্ষার ফলাফল"}</b><br>সঠিক: ${c} · ভুল: ${w} · ফাঁকা/অনির্ধারিত: ${b}<br><b>প্রাপ্ত নম্বর: ${c}/${30-missing}</b><br><small>Answer Key দেওয়া হয়েছে ${30-missing}/৩০টি প্রশ্নে। ${missing?`আরও ${missing}টি Answer Key বাকি।`:"সব Answer Key দেওয়া হয়েছে।"}</small>`}
+$("calculate").onclick=()=>{if(key.every(x=>!x)){alert("আগে Answer Key নির্বাচন করুন।");return}updateResult();$("results").scrollIntoView({behavior:"smooth",block:"center"})};$("csv").onclick=()=>{let rows=[["প্রশ্ন","সঠিক উত্তর","শিক্ষার্থীর উত্তর","ফলাফল"],...ans.map((a,i)=>[i+1,key[i],a,a?(a===key[i]?"সঠিক":"ভুল"):"ফাঁকা"])];let blob=new Blob(["\ufeff"+rows.map(r=>r.join(",")).join("\n")],{type:"text/csv;charset=utf-8"}),a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="omr-result.csv";a.click();URL.revokeObjectURL(a.href)};updateResult();
 if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
